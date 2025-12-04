@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparador de Números</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        
+        .modo {
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .modo button {
+            padding: 8px 15px;
+            margin: 0 5px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .modo button.ativo {
+            background-color: #2980b9;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .botoes {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 10px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        #limpar {
+            background-color: #e74c3c;
+        }
+        
+        .resultados {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .resultado {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 5px;
+        }
+        
+        .erro {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .numero {
+            background-color: #3498db;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            margin: 0 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Comparador de Números</h1>
+        
+        <div class="modo">
+            <button id="modo2" class="ativo">Comparar 2 Números</button>
+            <button id="modo3">Comparar 3 Números</button>
+        </div>
+        
+        <form id="formulario">
+            <div class="form-group">
+                <label for="numero1">Número 1:</label>
+                <input type="number" id="numero1" step="any" required>
+                <div class="erro" id="erro1">Por favor, insira um número válido</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="numero2">Número 2:</label>
+                <input type="number" id="numero2" step="any" required>
+                <div class="erro" id="erro2">Por favor, insira um número válido</div>
+            </div>
+            
+            <div class="form-group" id="grupo3" style="display: none;">
+                <label for="numero3">Número 3:</label>
+                <input type="number" id="numero3" step="any">
+                <div class="erro" id="erro3">Por favor, insira um número válido</div>
+            </div>
+            
+            <div class="botoes">
+                <button type="submit">Comparar</button>
+                <button type="button" id="limpar">Limpar</button>
+            </div>
+        </form>
+        
+        <div class="resultados" id="resultados">
+            <h2>Resultados:</h2>
+            
+            <div class="resultado">
+                <strong>Maior número:</strong> <span id="maior"></span>
+            </div>
+            
+            <div class="resultado">
+                <strong>Menor número:</strong> <span id="menor"></span>
+            </div>
+            
+            <div class="resultado">
+                <strong>Números iguais:</strong> <span id="iguais"></span>
+            </div>
+            
+            <div class="resultado">
+                <strong>Todos diferentes:</strong> <span id="diferentes"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modo2Btn = document.getElementById('modo2');
+        const modo3Btn = document.getElementById('modo3');
+        const grupo3 = document.getElementById('grupo3');
+        const numero3Input = document.getElementById('numero3');
+        const formulario = document.getElementById('formulario');
+        const limparBtn = document.getElementById('limpar');
+        const resultados = document.getElementById('resultados');
+        
+        modo2Btn.addEventListener('click', function() {
+            modo2Btn.classList.add('ativo');
+            modo3Btn.classList.remove('ativo');
+            grupo3.style.display = 'none';
+            numero3Input.removeAttribute('required');
+        });
+        
+        modo3Btn.addEventListener('click', function() {
+            modo3Btn.classList.add('ativo');
+            modo2Btn.classList.remove('ativo');
+            grupo3.style.display = 'block';
+            numero3Input.setAttribute('required', '');
+        });
+        
+        limparBtn.addEventListener('click', function() {
+            formulario.reset();
+            resultados.style.display = 'none';
+            limparErros();
+        });
+        
+        formulario.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (validarFormulario()) {
+                compararNumeros();
+            }
+        });
+        
+        function validarFormulario() {
+            let valido = true;
+            limparErros();
+            
+            const num1 = document.getElementById('numero1').value;
+            const num2 = document.getElementById('numero2').value;
+            const num3 = document.getElementById('numero3').value;
+            
+            if (num1 === '' || isNaN(num1)) {
+                mostrarErro('erro1');
+                valido = false;
+            }
+            
+            if (num2 === '' || isNaN(num2)) {
+                mostrarErro('erro2');
+                valido = false;
+            }
+            
+            if (modo3Btn.classList.contains('ativo') && (num3 === '' || isNaN(num3))) {
+                mostrarErro('erro3');
+                valido = false;
+            }
+            
+            return valido;
+        }
+        
+        function mostrarErro(idErro) {
+            document.getElementById(idErro).style.display = 'block';
+        }
+        
+        function limparErros() {
+            const erros = document.querySelectorAll('.erro');
+            erros.forEach(erro => {
+                erro.style.display = 'none';
+            });
+        }
+        
+        function compararNumeros() {
+            const num1 = parseFloat(document.getElementById('numero1').value);
+            const num2 = parseFloat(document.getElementById('numero2').value);
+            const usar3Numeros = modo3Btn.classList.contains('ativo');
+            const num3 = usar3Numeros ? parseFloat(document.getElementById('numero3').value) : null;
+            
+            let numeros = [num1, num2];
+            if (usar3Numeros) {
+                numeros.push(num3);
+            }
+            
+            let maior = numeros[0];
+            let menor = numeros[0];
+            
+            for (let i = 1; i < numeros.length; i++) {
+                if (numeros[i] > maior) {
+                    maior = numeros[i];
+                }
+                if (numeros[i] < menor) {
+                    menor = numeros[i];
+                }
+            }
+            
+            let iguais = [];
+            for (let i = 0; i < numeros.length; i++) {
+                for (let j = i + 1; j < numeros.length; j++) {
+                    if (numeros[i] === numeros[j] && !iguais.includes(numeros[i])) {
+                        iguais.push(numeros[i]);
+                    }
+                }
+            }
+            
+            const todosDiferentes = iguais.length === 0;
+            
+            document.getElementById('maior').innerHTML = `<span class="numero">${maior}</span>`;
+            document.getElementById('menor').innerHTML = `<span class="numero">${menor}</span>`;
+            
+            if (iguais.length > 0) {
+                let htmlIguais = '';
+                for (let i = 0; i < iguais.length; i++) {
+                    htmlIguais += `<span class="numero">${iguais[i]}</span>`;
+                    if (i < iguais.length - 1) {
+                        htmlIguais += ', ';
+                    }
+                }
+                document.getElementById('iguais').innerHTML = htmlIguais;
+            } else {
+                document.getElementById('iguais').innerHTML = 'Nenhum';
+            }
+            
+            document.getElementById('diferentes').innerHTML = todosDiferentes ? 'Sim' : 'Não';
+            
+            resultados.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
